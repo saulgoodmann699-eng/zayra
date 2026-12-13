@@ -1,3 +1,12 @@
+## 2026-12-13 — إضافة قراءة ردود شكاوى الشركة ونجاح بناء API
+
+- تم تحديث `GetCompanyComplaintResponse` لإرجاع قائمة `Responses` باستخدام `ComplaintResponseDto` الذي يتضمن `ComplaintId` وSenderType والرسالة والمرفقات والتاريخ.
+- تم تحديث `GetCompanyComplaintsQueryHandler` لجلب ردود الشكاوى الخاصة بعناصر الصفحة الحالية فقط، مع بقاء الاستعلام الأساسي مقيدًا بـ `ITenantContext.CompanyId`.
+- يتم تحويل مفاتيح مرفقات الشكوى والردود إلى signed read URLs عند القراءة.
+- أكد المستخدم نجاح بناء Application، ثم نجاح `dotnet build .\\Zayra.Api\\Zayra.Api.csproj --no-restore` لجميع المشاريع الخمسة.
+- لم يتم تأكيد اختبار Dapper/PostgreSQL أو signed URLs أو عزل الشركات أو endpoints عبر Swagger/Postman/اختبارات تكامل.
+- التالي: اختبار القراءة ببيانات فعلية تشمل شكاوى بلا ردود ومتعددة الردود ومرفقات، ثم اختبار الروابط الموقعة وعزل الشركات ومساري إرسال الرد.
+
 ## 2026-12-13 — تنفيذ ردود الراكب وموظف الشركة والتحقق من المرفقات
 
 - تم تحديث `PassengerReplyToComplaintCommandHandler` لإرجاع AlreadyClosed للشكاوى المغلقة، والتحقق من جميع attachment keys عبر `IStorageService.ValidateComplaintAttachmentAsync` باستخدام UserId الحالي قبل حفظ الرد.
