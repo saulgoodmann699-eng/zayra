@@ -98,3 +98,29 @@
 ## 8. قاعدة أساسية
 
 هذا الملف نقطة انطلاق للاستمرارية، وليس بديلًا عن قراءة الكود الفعلي والتحقق من Git. عند التعارض، تكون الأولوية للحالة الحالية في مستودع الكود، ثم توثيق هذا المستودع.
+
+
+## 9. استكمال تحليل ردود الشكاوى — 2026-12-13
+
+تمت مراجعة مقتطفات إضافية قدمها المستخدم من مستودع الكود المحلي:
+
+- Passenger لديه UserId اختياري، ويُستخرج حساب الراكب الحالي بالنمط المستخدم في SubmitComplaintCommandHandler عبر IPassengerRepository.GetByUserIdAsync(userContext.UserId).
+- IPassengerRepository يوفّر GetByIdAsync وGetByUserIdAsync وAdd.
+- CompanyMembership يوفّر UserId وCompanyId وStatus وIsDeleted؛ النمط المعتمد في إسناد الشكوى يتحقق من تطابق الشركة، وأن العضوية Active وغير محذوفة.
+- ICompanyMembershipRepository يوفّر حاليًا GetByIdAsync وAdd فقط؛ وبما أن المفتاح الأساسي في EF هو UserId، فإن GetByIdAsync(userContext.UserId) هو النمط الموجود للوصول إلى عضوية المستخدم.
+- UserRole يتضمن Passenger وCompanyMember إلى جانب الأدوار الأخرى.
+- Complaint يحتوي على _responses وقارئ Responses، لكنه لا يحتوي حاليًا على method ظاهرة لإضافة رد.
+- ComplaintResponse.Create يستقبل DateTime، بينما constructor والحقول تستخدم DateTimeOffset؛ ينبغي تعديل توقيع factory إلى DateTimeOffset ليتطابق مع IDateTimeProvider.UtcNow بعد مراجعة جميع الاستدعاءات.
+- CompanyMembershipConfiguration يضبط UserId كمفتاح أساسي، وعلاقة واحد لواحد مع User، وعلاقة مع الشركة، كما يربط Complaint.AssignedCompanyUserId بعضوية الشركة.
+- Endpoint إسناد الشكوى يستخدم BelongsToCompanies() وHasPermmssion(CompnayPermissions.Complaints.ComplaintsUpdate).
+
+### قرارات مبدئية قبل التنفيذ
+
+- لا نضيف PassengerId أو CompanyUserId إلى جسم طلب الرد؛ نستخرج UserId من IUserContext.
+- لرد الراكب: نستخرج Passenger بواسطة GetByUserIdAsync ونتحقق أن Passenger.Id == Complaint.PassengerId.
+- لرد موظف الشركة: نتحقق من UserRole.CompanyMember، ثم نجلب العضوية بواسطة GetByIdAsync(UserId) ونتحقق من CompanyId وActive و!IsDeleted، مع التحقق من أن Complaint.CompanyId == ITenantContext.CompanyId.
+- لا يزال قرار السماح لكل أعضاء الشركة بالرد أو قصره على الموظف المعيّن غير محسوم؛ يجب أن يحدده المستخدم/متطلبات المنتج قبل التنفيذ.
+- لا يزال عقد المرفقات غير محسوم؛ يجب تحديد هل ترسل الواجهة storage keys أم URLs، والاستفادة من خدمة التخزين الحالية وروابط القراءة الموقعة بدل تخزين روابط مؤقتة.
+- يجب مراجعة endpoint authorization للمسافرين والشركات قبل اختيار مسارين منفصلين أو endpointين منفصلين.
+
+هذه مرحلة تحليل فقط: لا يوجد تنفيذ أو migration أو build/test جديد مؤكد.
