@@ -294,3 +294,22 @@
 
 ### نقطة الاستئناف
 الخطوة التالية هي تنفيذ CompanyReplyToComplaint command/handler مع تطبيق قواعد التفويض والعضوية والتحقق من المرفقات نفسها. لا تلمس `Zayra.Api/appsettings.json`؛ كان يحتوي على تعديل محلي غير ملتزم به في آخر حالة Git معروفة.
+
+
+## 2026-12-13 — إضافة endpoints لإرسال ردود الشكاوى ونجاح بناء API
+
+### المنجز المؤكد
+- أُضيف endpoint مستقل لرد الراكب: `POST passengers/complaints/{complaintId}/responses`، ويستخدم `BelongsToPassengers().RequirePassengerPermission()`.
+- أُضيف endpoint مستقل لرد موظف الشركة: `POST transport-companies/complaints/{complaintId}/responses`، ويستخدم `BelongsToCompanies()` وصلاحية `CompnayPermissions.Complaints.ComplaintsUpdate`.
+- كلا المسارين يرسلان الأمر المناسب عبر Mediator ويعيدان HTTP 201 عند النجاح.
+- أكد المستخدم نجاح الأمر: `dotnet build .\Zayra.Api\Zayra.Api.csproj --no-restore`.
+- نتيجة البناء: SharedKernal وDomain وApplication وInfrastructure وApi نجحت؛ Build succeeded in 11.3s.
+
+### المتبقي
+- تنفيذ/مراجعة قراءة الردود مع إنشاء signed read URLs لكل مرفق عند العرض.
+- بناء واختبار endpoints عبر Swagger/Postman، والتحقق من الصلاحيات وعزل الشركات وملكية المرفقات.
+- اختبار Supabase Info عمليًا ومراجعة حدود حجم الملفات وعددها ونوع المحتوى.
+- لم يتم تأكيد اختبارات تكامل أو إنشاء migration جديدة.
+
+### نقطة الاستئناف
+ابدأ بفحص query/response الحالي لعرض تفاصيل الشكوى والردود، وDTOs الخاصة بها، وطريقة توليد signed read URLs في handlers أخرى (مثل ملف السائق). ثم صمم قراءة الردود دون تخزين signed URLs في قاعدة البيانات. حافظ على تعديل `Zayra.Api/appsettings.json` المحلي دون لمس.
