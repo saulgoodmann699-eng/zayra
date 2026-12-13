@@ -171,3 +171,14 @@
 - أكد المستخدم نجاح `dotnet build .\\Zayra.Application\\Zayra.Application.csproj --no-restore`؛ نجحت SharedKernal وDomain وApplication.
 - التالي: تنفيذ CompanyReply handler، ثم endpoints، ثم قراءة الردود بروابط signed read URL، واختبارات API/التكامل. لم يتم تأكيد بناء API أو اختبار Supabase الفعلي حتى الآن.
 - حافظ على التعديل المحلي في `Zayra.Api/appsettings.json` دون لمس.
+
+
+## آخر حالة مؤكدة — endpoints إرسال ردود الشكاوى — 2026-12-13
+
+- أضيف endpoint للراكب: `POST passengers/complaints/{complaintId}/responses`.
+- أضيف endpoint لموظف الشركة: `POST transport-companies/complaints/{complaintId}/responses`.
+- endpoint الراكب محمي بـ `BelongsToPassengers().RequirePassengerPermission()`، وendpoint الشركة بـ `BelongsToCompanies()` و`CompnayPermissions.Complaints.ComplaintsUpdate`.
+- أكد المستخدم نجاح `dotnet build .\Zayra.Api\Zayra.Api.csproj --no-restore`؛ نجحت SharedKernal وDomain وApplication وInfrastructure وApi، بزمن 11.3 ثانية.
+- لا يعني نجاح البناء أن endpoints اختُبرت وظيفيًا؛ لم يُؤكد Swagger/Postman أو اختبارات تكامل.
+- الخطوة التالية: فحص query/DTO الحالي لتفاصيل الشكوى والردود، ثم توليد signed read URLs للمرفقات عند القراءة. بعد ذلك اختبار مساري الرد وقراءة الردود.
+- حافظ على التعديل المحلي في `Zayra.Api/appsettings.json` دون لمس.
