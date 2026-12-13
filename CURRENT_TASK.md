@@ -137,3 +137,14 @@
 
 ### الخطوة التالية
 اربط `ValidateComplaintAttachmentAsync` داخل `PassengerReplyToComplaintCommandHandler` قبل استدعاء `Complaint.AddResponse`، وأعد نتيجة الفشل بنفس نمط Result المعتمد في المشروع. افحص نمط تمرير الأخطاء في handlers الحالية بدل افتراض أسماء خصائص Result. حافظ على تعديل `Zayra.Api/appsettings.json` المحلي دون لمس.
+
+
+## آخر تقدم مؤكد — ربط التحقق من مرفقات رد الراكب — 2026-12-13
+
+- تم إصلاح شرط الشكوى المغلقة في `PassengerReplyToComplaintCommandHandler`؛ يعيد الآن `ComplaintErrors.AlreadyClosed` عند Resolved أو Rejected.
+- تم حقن `IStorageService` والتحقق من كل AttachmentUri باستخدام UserId المستخرج من `IUserContext` قبل إضافة الرد.
+- عند فشل التحقق يعيد handler الخطأ الأصلي عبر `Result.Failure<Guid>(validationResult.Error)`.
+- لا يحفظ الرد إلا بعد اجتياز جميع المرفقات التحقق.
+- أكد المستخدم نجاح `dotnet build .\\Zayra.Application\\Zayra.Application.csproj --no-restore`؛ نجحت SharedKernal وDomain وApplication.
+- التالي: تنفيذ CompanyReply handler، ثم endpoints، ثم قراءة الردود بروابط signed read URL، واختبارات API/التكامل. لم يتم تأكيد بناء API أو اختبار Supabase الفعلي حتى الآن.
+- حافظ على التعديل المحلي في `Zayra.Api/appsettings.json` دون لمس.
