@@ -73,3 +73,26 @@
 4. ما هي سياسة endpoint والصلاحيات لكل طرف؟ لا تفترض أن ComplaintsUpdate هو الإذن النهائي للرد دون مراجعة permissions.
 
 لم يبدأ تنفيذ الميزة بعد. لا يوجد build أو test جديد في هذه المرحلة.
+
+
+## تحديث التنفيذ — 2026-12-13
+
+### المنجز والمؤكد
+- تمت إضافة `IStorageService.GenerateComplaintAttachmentSignedUrl` وتنفيذها في StorageService، مع السماح بالامتدادات JPG/JPEG/PNG/WEBP/PDF وإنشاء مفاتيح تخزين تحت `Complaints/{userId}/`.
+- تمت إضافة command/handler لإنشاء رابط رفع مخصص لمرفقات الشكاوى، مع أخذ UserId من IUserContext.
+- تمت إضافة endpoint منفصل للراكب وآخر لموظف الشركة لإنشاء رابط رفع مرفق الشكوى، مع صلاحيات كل مسار.
+- لم يتم تعديل endpoint الرفع العام القديم.
+- نجح بناء Infrastructure وApplication وAPI بعد إضافة مسارات رفع مرفقات الشكاوى.
+- تم توحيد ComplaintResponse.Create لاستخدام DateTimeOffset.
+- تمت إضافة Complaint.AddResponse للتحقق من حالة الشكوى ونص الرد ثم إضافة الرد إلى aggregate.
+- نجح `dotnet build .\\Zayra.Domain\\Zayra.Domain.csproj --no-restore`.
+
+### ما لم يُنفذ/يُتحقق منه بعد
+- إعداد EF لحفظ `AttachmentUris : List<string>` غير واضح من ComplaintResponseConfiguration؛ افحص mapping للقوائم المشابهة.
+- لم تنفذ بعد commands/handlers لإرسال رد الراكب وموظف الشركة.
+- لم تنفذ بعد endpoints لإرسال الردود.
+- لم يتم تأكيد migration أو اختبارات التكامل.
+- لم يتم التحقق بعد من أن مفاتيح المرفقات المقدمة في الرد تخص المستخدم الحالي أو من وجود الملفات فعليًا في storage.
+
+### الخطوة التالية الدقيقة
+افحص إعدادات EF في المشروع التي تستخدم `List<string>` أو JSON conversion، وأرسل النتائج لتحديد mapping الصحيح لـ AttachmentUris قبل بناء handlers.
