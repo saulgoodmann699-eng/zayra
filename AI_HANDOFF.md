@@ -1,3 +1,23 @@
+
+
+## 14. تنفيذ معالجي ردود الراكب والشركة — 2026-12-13
+
+### المنجز المؤكد
+- تم تحديث `PassengerReplyToComplaintCommandHandler`: يستخرج الراكب من `IUserContext.UserId`، ويتحقق من ملكية الشكوى، ويرفض الرد على Resolved/Rejected، ويتحقق من كل مرفق عبر `IStorageService.ValidateComplaintAttachmentAsync` قبل الحفظ.
+- أكد المستخدم نجاح بناء `Zayra.Application` بعد تعديل معالج الراكب.
+- أضيف `CompanyReplyToComplaintCommand` بحقول ComplaintId وMessage وAttachmentUris.
+- أضيف `CompanyReplyToComplaintCommandHandler`: يتحقق من عضوية المستخدم الحالية عبر `ICompanyMembershipRepository.GetByIdAsync(UserId)`، وتطابق CompanyId مع TenantContext، وأن العضوية Active وغير محذوفة؛ ويتحقق من أن الشكوى تخص الشركة الحالية وليست مغلقة؛ ويتحقق من جميع المرفقات باستخدام UserId الحالي قبل إضافة الرد كـ SenderType.CompanyUser.
+- أكد المستخدم نجاح `dotnet build .\\Zayra.Application\\Zayra.Application.csproj --no-restore` بعد تنفيذ معالج رد الشركة؛ نجحت SharedKernal وDomain وApplication.
+
+### المتبقي
+- إضافة endpoints لإرسال رد الراكب ورد موظف الشركة مع التفويض المناسب.
+- إضافة/استكمال قراءة الردود وإنتاج signed read URLs للمرفقات.
+- بناء API وتشغيل الاختبارات المناسبة، واختبار Supabase Info فعليًا.
+- مراجعة قيود عدد المرفقات والحجم ونوع المحتوى.
+- لم يتم تأكيد اختبار تكاملي أو migration جديدة لهذه المرحلة.
+
+### نقطة الاستئناف
+افحص endpoint conventions وملفات endpoints الحالية الخاصة بإرسال الشكوى والعمليات المشابهة، ثم أضف endpointين منفصلين للردود. حافظ على تعديل `Zayra.Api/appsettings.json` المحلي دون لمس.
 # ZAYRA — AI Project Handoff
 
 > هذا المستودع مخصص لتوثيق مشروع ZAYRA ومزامنة سياق العمل بين جلسات ChatGPT. مستودع الكود الأساسي منفصل.
