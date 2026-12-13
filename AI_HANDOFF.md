@@ -313,3 +313,23 @@
 
 ### نقطة الاستئناف
 ابدأ بفحص query/response الحالي لعرض تفاصيل الشكوى والردود، وDTOs الخاصة بها، وطريقة توليد signed read URLs في handlers أخرى (مثل ملف السائق). ثم صمم قراءة الردود دون تخزين signed URLs في قاعدة البيانات. حافظ على تعديل `Zayra.Api/appsettings.json` المحلي دون لمس.
+
+
+## آخر تقدم مؤكد — قراءة ردود شكاوى الشركة ونجاح بناء API — 2026-12-13
+
+### المنجز
+- تم تحديث `GetCompanyComplaintResponse` لإضافة قائمة `Responses` من النوع `List<ComplaintResponseDto>`.
+- تم إنشاء/تحديث `ComplaintResponseDto` ليشمل Id وComplaintId وSenderType وMessage وAttachmentUris وCreatedOnUtc.
+- تم تحديث `GetCompanyComplaintsQueryHandler` لجلب شكاوى الشركة وفق CompanyId من TenantContext، ثم جلب الردود للشكاوى الموجودة في الصفحة الحالية فقط.
+- يحوّل handler مفاتيح مرفقات الشكوى والردود إلى signed read URLs عبر `IStorageService.GenerateSignedReadUrlAsync`.
+- أكد المستخدم نجاح بناء Application بعد معالجة تفضيلات IDE0007/IDE0008 في مواضع `var` والأنواع الصريحة.
+- أكد المستخدم نجاح `dotnet build .\\Zayra.Api\\Zayra.Api.csproj --no-restore`؛ نجحت المشاريع الخمسة: SharedKernal وDomain وApplication وInfrastructure وApi.
+
+### ما لم يتم التحقق منه
+- نجاح البناء لا يثبت عمل استعلام Dapper مع PostgreSQL فعليًا أو تحويل enum `SenderType` وحقول `text[]` بشكل صحيح في وقت التشغيل.
+- لم يتم تأكيد اختبار signed read URLs أو صلاحيات endpoint أو عزل الشركات عبر Swagger/Postman أو اختبارات تكامل.
+- لم يتم تأكيد اختبار Supabase `Info` عمليًا.
+- لم يتم تأكيد إنشاء migration جديدة، ولا يبدو أن هذه التعديلات تتطلب واحدة بناءً على mapping `text[]` الموجود، لكن يجب التحقق من model snapshot عند الحاجة.
+
+### الخطوة التالية
+اختبر قائمة شكاوى الشركة مع بيانات فعلية تتضمن شكوى بلا رد، وشكوى بعدة ردود، ومرفقات للشكوى والردود. تحقق من أن الروابط الموقعة قابلة للفتح وأن مستخدم شركة لا يرى إلا شكاوى شركته. حافظ على تعديل `Zayra.Api/appsettings.json` المحلي دون لمس أو staging.
