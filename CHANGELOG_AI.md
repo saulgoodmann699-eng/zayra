@@ -1,3 +1,16 @@
+## 2026-12-13 — تسليم ميزة ردود الشكاوى والمرفقات إلى فرع GitHub
+
+- اكتمل تنفيذ ميزة ردود الراكب وموظف الشركة ورفع/التحقق من مرفقات الشكاوى وقراءة الردود مع signed read URLs.
+- أكد المستخدم نجاح `dotnet build .\\Zayra.Api\\Zayra.Api.csproj --no-restore` لجميع المشاريع الخمسة.
+- تم تنظيف trailing whitespace؛ وأكد `git diff --check` عدم وجود ملاحظات.
+- تمت إضافة 16 ملفًا إلى commit واحد: `39bebd2`، برسالة `feat(complaints): add complaint responses and attachments` (621 insertions, 10 deletions).
+- تم دفع commit بنجاح إلى `origin/feat/company-complaint-management`؛ خرج push يؤكد انتقال الفرع من `de511d7` إلى `39bebd2`.
+- أكد `git status -sb` أن الفرع متزامن مع origin، وبقي فقط تعديل محلي غير ملتزم به في `Zayra.Api/appsettings.json`، وتم استبعاده عمدًا من commit/push.
+- لم يتم تأكيد اختبارات API/تكامل أو اختبار Supabase Info/signed URLs عمليًا، ولم يتم تأكيد migration جديدة.
+- التالي: اختبارات Swagger/Postman للرفع والردود والتحقق من الملكية والصلاحيات وحالات الإغلاق وروابط القراءة وعزل الشركات، ثم مراجعة حدود المرفقات.
+
+---
+
 ## 2026-12-13 — إضافة قراءة ردود شكاوى الشركة ونجاح بناء API
 
 - تم تحديث `GetCompanyComplaintResponse` لإرجاع قائمة `Responses` باستخدام `ComplaintResponseDto` الذي يتضمن `ComplaintId` وSenderType والرسالة والمرفقات والتاريخ.
