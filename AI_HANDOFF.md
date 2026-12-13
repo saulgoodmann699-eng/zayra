@@ -251,3 +251,26 @@
 - الدالة لم تُربط بعد بـ `PassengerReplyToComplaintCommandHandler`، ولا يزال handler لا يتحقق من المرفقات قبل حفظ الرد.
 - الخطوة التالية: استخدام `IStorageService.ValidateComplaintAttachmentAsync` في handler الراكب، ثم تنفيذ التحقق المناظر في handler رد الشركة. بعد ذلك endpoints واختبارات التكامل.
 - لم يتم بناء API أو تشغيل اختبارات تكامل في هذه المرحلة.
+
+
+## 13. ربط التحقق من المرفقات بمعالج رد الراكب — 2026-12-13
+
+### المنجز المؤكد
+- تم تحديث `PassengerReplyToComplaintCommandHandler` لإرجاع `ComplaintErrors.AlreadyClosed` عندما تكون الشكوى Resolved أو Rejected؛ كان شرط الحالة فارغًا في النسخة التي أرسلها المستخدم قبل التعديل.
+- تم حقن `IStorageService` والتحقق من كل مفتاح مرفق عبر `ValidateComplaintAttachmentAsync(userContext.UserId, fileKey, cancellationToken)` قبل إضافة الرد.
+- عند فشل التحقق، يعيد handler الخطأ الأصلي باستخدام `Result.Failure<Guid>(validationResult.Error)`، وفق النمط الموجود في المشروع.
+- لا تتم إضافة الرد أو حفظه إلا بعد اجتياز جميع المرفقات التحقق.
+- أكد المستخدم نجاح:
+  `dotnet build .\\Zayra.Application\\Zayra.Application.csproj --no-restore`
+  مع نجاح SharedKernal وDomain وApplication.
+
+### المتبقي
+- اختبار فعلي لـ Supabase `Info` مع ملف موجود ومفتاح غير موجود، والتأكد من شكل `FileObjectV2.Name`.
+- إضافة CompanyReply command/handler مع التحقق من عضوية الموظف (الشركة المطابقة، Active، وغير محذوف) والتحقق من مفاتيح المرفقات.
+- إضافة endpoints لإرسال رد الراكب ورد موظف الشركة.
+- إضافة/استكمال قراءة الردود وإنتاج signed read URLs للمرفقات.
+- بناء API وتشغيل الاختبارات المناسبة؛ لا توجد اختبارات تكامل مؤكدة حتى الآن.
+- فحص/تحديد قيود عدد المرفقات وحجمها ومحتواها إن لم تكن مغطاة في طبقة الرفع.
+
+### نقطة الاستئناف
+الخطوة التالية هي تنفيذ CompanyReplyToComplaint command/handler مع تطبيق قواعد التفويض والعضوية والتحقق من المرفقات نفسها. لا تلمس `Zayra.Api/appsettings.json`؛ كان يحتوي على تعديل محلي غير ملتزم به في آخر حالة Git معروفة.
