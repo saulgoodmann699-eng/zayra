@@ -2,6 +2,17 @@
 
 هذا السجل يوثق ما تم التحقق منه أو تغييره. أضف أحدث الإدخالات في الأعلى.
 
+## 2026-12-13 — نجاح بناء أول مسار لرد الراكب
+
+- تم توحيد `ComplaintResponse.Create` لاستخدام `DateTimeOffset` وإضافة `Complaint.AddResponse` إلى Domain للتحقق من إغلاق الشكوى ونص الرد ثم إضافة الرد إلى aggregate.
+- أكد المستخدم نجاح بناء مشروع Domain باستخدام `--no-restore`.
+- تمت إضافة `PassengerReplyToComplaintCommand` و`PassengerReplyToComplaintCommandHandler`. يستخرج handler الراكب من `IUserContext.UserId` ويتحقق من ملكية الشكوى، ويضيف الرد بنوع Passenger ويحفظ عبر UnitOfWork.
+- كان سبب فشل البناء الأول أن ملف command المحلي كان class فارغًا؛ صُحح إلى record يطبق `ICommand<Guid>`.
+- أكد المستخدم نجاح بناء مشروع Application باستخدام `--no-restore`.
+- أظهر فحص migrations أن `AttachmentUris` تُخزن كـ PostgreSQL `text[]` عبر EF PrimitiveCollection؛ لا يوجد mapping صريح مطلوب في configuration وفق الملفات المفحوصة.
+- لا يزال التحقق من مفاتيح المرفقات غير منفذ، وكذلك رد موظف الشركة وendpoints واختبارات API/التكامل. لم تُنشأ migration جديدة.
+- تم تحديث AI_HANDOFF.md وCURRENT_TASK.md وCHANGELOG_AI.md لتسجيل هذا التقدم والحالة المتبقية.
+
 ## 2026-12-13 — تنفيذ أساس رفع مرفقات الشكاوى وDomain للردود
 
 - تمت إضافة دالة توليد signed upload URL مخصصة لمرفقات الشكاوى في IStorageService وStorageService.
