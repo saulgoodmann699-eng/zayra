@@ -2,6 +2,19 @@
 
 هذا السجل يوثق ما تم التحقق منه أو تغييره. أضف أحدث الإدخالات في الأعلى.
 
+## 2026-12-13 — تنفيذ أساس رفع مرفقات الشكاوى وDomain للردود
+
+- تمت إضافة دالة توليد signed upload URL مخصصة لمرفقات الشكاوى في IStorageService وStorageService.
+- تمت إضافة command/handler يستخرج هوية المستخدم من IUserContext، وendpoint منفصل للراكب وآخر لموظف الشركة لإنشاء روابط رفع مرفقات الشكاوى.
+- تم الحفاظ على endpoint الرفع العام القديم دون تغيير.
+- أكد المستخدم نجاح بناء Infrastructure وApplication وAPI بعد إضافة مسار رفع المرفقات.
+- تم توحيد ComplaintResponse.Create لاستخدام DateTimeOffset.
+- تمت إضافة Complaint.AddResponse للتحقق من إغلاق الشكوى ونص الرد ثم إضافة الرد إلى aggregate.
+- أكد المستخدم نجاح بناء Zayra.Domain باستخدام --no-restore.
+- لا تزال طريقة EF لحفظ AttachmentUris (List<string>) بحاجة إلى فحص، كما لم تنفذ بعد handlers/endpoints لإرسال الردود أو migration/اختبارات التكامل.
+- تم تحديث AI_HANDOFF.md وCURRENT_TASK.md وCHANGELOG_AI.md لتسجيل الحالة والخطوة التالية.
+
+
 ## 2026-12-13 — تحليل إضافي لتصميم ردود الشكاوى
 
 - تمت مراجعة مقتطفات `IUserContext` و`ITenantContext`: الهوية الحالية توفر UserId وUserRole، وسياق الشركة يوفر CompanyId.
