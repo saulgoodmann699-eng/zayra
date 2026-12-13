@@ -165,3 +165,38 @@
 ### الخطوة التالية
 
 فحص `EndpointExtensions.cs` وآلية `HasPermmssion`/المصادقة، ثم اتخاذ قرار آمن حول حماية `GenerateUploadUrl` والتحقق من مفاتيح المرفقات. لم يبدأ تنفيذ ميزة الردود، ولم تُجرَ migrations أو build/tests لهذه المرحلة.
+
+
+## 12. تنفيذ أساس رفع مرفقات الشكاوى وإضافة الرد إلى Domain — 2026-12-13
+
+تم تأكيد التنفيذ من مخرجات PowerShell التي قدمها المستخدم:
+
+### رفع مرفقات الشكاوى
+- أضيف إلى `IStorageService` عقد `GenerateComplaintAttachmentSignedUrl(Guid userId, string fileName, CancellationToken cancellationToken)`.
+- أضيف التنفيذ في `StorageService`: يتحقق من UserId واسم الملف، ويسمح بالامتدادات JPG/JPEG/PNG/WEBP/PDF، وينشئ مسار تخزين تحت `Complaints/{userId}/` باسم فريد، ثم يعيد `SignedUrlResponse`.
+- أضيف command/handler في `Zayra.Application/Common/GenerateUploadUrl/` باسم `GenerateComplaintAttachmentUploadUrlCommand`، ويستخرج UserId من `IUserContext`.
+- أضيف endpoint في `Zayra.Api/Endpoints/Common/GenerateUploadUrl/GenerateComplaintAttachmentUploadUrl.cs` بمسارين منفصلين:
+  - `passengers/complaints/attachments/upload-url` مع `BelongsToPassengers().RequirePassengerPermission()`.
+  - `transport-companies/complaints/attachments/upload-url` مع `BelongsToCompanies().HasPermmssion(CompnayPermissions.Complaints.ComplaintsUpdate)`.
+- لم يتم تغيير endpoint القديم `api/generate-upload-url`.
+- تحقق المستخدم من نجاح بناء Infrastructure وApplication وAPI بعد هذه الإضافات.
+
+### Domain للردود
+- تم توحيد توقيع `ComplaintResponse.Create` ليستخدم `DateTimeOffset`.
+- أضيفت method `Complaint.AddResponse(SenderType, string, List<string>, DateTimeOffset)` للتحقق من عدم إغلاق الشكوى (Resolved/Rejected)، والتحقق من نص الرد، وإنشاء الرد وإضافته إلى المجموعة الداخلية.
+- أكد المستخدم نجاح:
+  `dotnet build .\\Zayra.Domain\\Zayra.Domain.csproj --no-restore`
+  مع نجاح SharedKernal وDomain.
+
+### آخر فحص EF
+- `ComplaintResponseConfiguration` يضبط الجدول والمفتاح وتحويل SenderType إلى string والعلاقة مع Complaint.
+- لم يظهر في المقتطف المرسل إعداد صريح لكيفية حفظ `AttachmentUris` (قائمة strings). يجب فحص إعدادات القوائم المشابهة في المشروع قبل اعتماد mapping أو migration.
+
+### الخطوة التالية
+1. فحص EF configurations التي تحفظ خصائص `List<string>` أو JSON في المشروع.
+2. تنفيذ passenger/company response commands وhandlers مع التحقق من هوية المرسل وملكية الشكوى وعضوية الشركة.
+3. إضافة endpoints للردود.
+4. تحديد تحقق مفاتيح المرفقات وربطها بمسار المستخدم، ثم إرجاع signed read URLs عند عرض الردود.
+5. بناء API وتشغيل الاختبارات، ثم تحديث هذا التوثيق.
+
+هذه النقاط تسجل التنفيذ الذي أكده المستخدم فقط؛ لم يتم تأكيد handlers أو endpoints الخاصة بإرسال الردود أو migration بعد.
