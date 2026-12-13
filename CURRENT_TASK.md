@@ -120,3 +120,20 @@
 افحص `IStorageService` وآليات فحص/قراءة الملفات المتاحة، ثم صمم تحقق attachment keys بأمان قبل قبولها. بعدها نفّذ CompanyReplyToComplaint، ثم endpoints واختبارات المسارين.
 
 ملاحظة: حافظ على التعديل المحلي السابق في `Zayra.Api/appsettings.json` ولا تلمسه. تحقق من Git status والفرع قبل أي عمل محلي لاحق.
+
+
+## آخر تقدم مؤكد — تحقق مرفقات الشكاوى — 2026-12-13
+
+### المنجز
+- أضيف إلى `IStorageService` عقد `ValidateComplaintAttachmentAsync`.
+- نفذ `StorageService` التحقق من ملكية المسار تحت `Complaints/{UserId}/`، وامتداد الملف، ووجوده عبر Supabase `Info`، ومطابقة `FileObjectV2.Name`.
+- أكد المستخدم نجاح بناء Infrastructure باستخدام `dotnet build .\\Zayra.Infrastructure\\Zayra.Infrastructure.csproj --no-restore`؛ ونجحت المشاريع التابعة في نفس البناء.
+
+### ما لم يكتمل
+- لم يتم ربط التحقق بمسار رد الراكب أو رد الشركة بعد.
+- لم يتم التحقق عمليًا من سلوك `Info` واسم الملف المعاد.
+- لم ينفذ رد موظف الشركة أو endpoints إرسال الردود.
+- لم يتم بناء API أو تشغيل اختبارات تكامل.
+
+### الخطوة التالية
+اربط `ValidateComplaintAttachmentAsync` داخل `PassengerReplyToComplaintCommandHandler` قبل استدعاء `Complaint.AddResponse`، وأعد نتيجة الفشل بنفس نمط Result المعتمد في المشروع. افحص نمط تمرير الأخطاء في handlers الحالية بدل افتراض أسماء خصائص Result. حافظ على تعديل `Zayra.Api/appsettings.json` المحلي دون لمس.
