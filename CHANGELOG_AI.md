@@ -1,3 +1,12 @@
+## 2026-12-13 — ربط التحقق من المرفقات بمعالج رد الراكب
+
+- تم إصلاح شرط حالة الشكوى المغلقة في `PassengerReplyToComplaintCommandHandler` ليعيد `ComplaintErrors.AlreadyClosed` عند Resolved أو Rejected.
+- تم حقن `IStorageService` والتحقق من جميع مفاتيح المرفقات باستخدام UserId الحالي قبل إضافة الرد.
+- عند فشل التحقق، يعيد handler الخطأ الأصلي من `Result<bool>` إلى `Result<Guid>` باستخدام `Result.Failure<Guid>(validationResult.Error)`.
+- لا يتم حفظ الرد إلا بعد نجاح جميع عمليات التحقق.
+- أكد المستخدم نجاح بناء `Zayra.Application` باستخدام `dotnet build .\\Zayra.Application\\Zayra.Application.csproj --no-restore`.
+- المتبقي: اختبار Supabase Info عمليًا، تنفيذ رد موظف الشركة، endpoints، signed read URLs عند العرض، وبناء API واختبارات التكامل.
+
 # سجل تغييرات توثيق ZAYRA
 
 هذا السجل يوثق ما تم التحقق منه أو تغييره. أضف أحدث الإدخالات في الأعلى.
