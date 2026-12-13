@@ -2,6 +2,13 @@
 
 هذا السجل يوثق ما تم التحقق منه أو تغييره. أضف أحدث الإدخالات في الأعلى.
 
+## 2026-12-13 — إضافة تحقق مرفقات الشكاوى ونجاح بناء Infrastructure
+
+- أرسل المستخدم تعريف `Supabase.Storage.FileObjectV2` من SDK المستخدم، واتضح أن النوع يتضمن خاصية `Name`.
+- أضيف `ValidateComplaintAttachmentAsync` إلى `IStorageService` و`StorageService`: التحقق من مسار المستخدم `Complaints/{UserId}/`، والامتداد، ووجود الملف عبر `Info`، ومطابقة اسم الملف المعاد.
+- أكد المستخدم نجاح `dotnet build .\\Zayra.Infrastructure\\Zayra.Infrastructure.csproj --no-restore` مع نجاح SharedKernal وDomain وApplication وInfrastructure.
+- لم يتم بعد ربط الدالة بمعالجات ردود الشكاوى، ولم يتم اختبار استجابة Supabase عمليًا أو بناء API أو تشغيل اختبارات تكامل.
+
 ## 2026-12-13 — نجاح بناء أول مسار لرد الراكب
 
 - تم توحيد `ComplaintResponse.Create` لاستخدام `DateTimeOffset` وإضافة `Complaint.AddResponse` إلى Domain للتحقق من إغلاق الشكوى ونص الرد ثم إضافة الرد إلى aggregate.
