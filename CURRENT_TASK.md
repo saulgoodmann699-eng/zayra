@@ -1,3 +1,26 @@
+
+
+## آخر تقدم مؤكد — تنفيذ Company Reply — 2026-12-13
+
+### المنجز
+- تم إصلاح PassengerReply handler ليمنع الرد على الشكاوى المغلقة ويتحقق من كل attachment key عبر StorageService قبل الحفظ؛ يستخرج هوية الراكب من IUserContext ويتحقق من ملكية الشكوى.
+- نجح بناء Application بعد تعديل PassengerReply handler.
+- أضيف CompanyReplyToComplaintCommand بحقول ComplaintId وMessage وAttachmentUris.
+- أضيف CompanyReplyToComplaintCommandHandler للتحقق من عضوية المستخدم الحالية (نفس الشركة، Active، وغير محذوف)، وملكية الشركة للشكوى، وعدم إغلاقها، والتحقق من كل مرفق باستخدام UserId الحالي قبل حفظ الرد كـ CompanyUser.
+- نجح بناء Application بعد إضافة CompanyReply handler:
+  `dotnet build .\\Zayra.Application\\Zayra.Application.csproj --no-restore`.
+
+### التالي
+1. مراجعة endpoints الحالية الخاصة بـ SubmitComplaint وعمليات الشركة، ثم إضافة endpoint منفصل لرد الراكب وآخر لرد الشركة مع authorization المناسب.
+2. بناء API والتحقق من تسجيل handlers والـ routing والـ authorization.
+3. تجهيز قراءة الردود وتحويل attachment keys إلى signed read URLs عند العرض.
+4. اختبار Supabase Info فعليًا للملفات الموجودة والمفقودة، واختبار ملكية الشكوى وعضوية الشركة والحالات المغلقة والمرفقات غير الصالحة.
+5. مراجعة قيود حجم وعدد المرفقات ونوع المحتوى.
+
+### حدود التحقق
+- لم يتم حتى الآن بناء API بعد إضافة معالجي الردود.
+- لم يتم تأكيد اختبارات تكامل أو migration جديدة لهذه المرحلة.
+- حافظ على التعديل المحلي في `Zayra.Api/appsettings.json` ولا تلمسه أو تضفه إلى commit.
 # المهمة الحالية — ZAYRA Backend
 
 ## نقطة الاستئناف
