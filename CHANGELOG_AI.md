@@ -17,6 +17,14 @@
 - أكد المستخدم نجاح بناء `Zayra.Application` باستخدام `dotnet build .\\Zayra.Application\\Zayra.Application.csproj --no-restore`.
 - المتبقي: اختبار Supabase Info عمليًا، تنفيذ رد موظف الشركة، endpoints، signed read URLs عند العرض، وبناء API واختبارات التكامل.
 
+## 2026-12-13 — إضافة endpoints لردود الشكاوى ونجاح بناء API
+
+- أضيف endpoint منفصل لرد الراكب على الشكوى، مع passenger application metadata وصلاحية Passenger.
+- أضيف endpoint منفصل لرد موظف الشركة، مع company application metadata وصلاحية `complaints.update`.
+- كلا endpointين يرسلان أوامر الرد عبر Mediator ويعيدان 201 عند النجاح.
+- أكد المستخدم نجاح `dotnet build .\Zayra.Api\Zayra.Api.csproj --no-restore`؛ نجحت المشاريع الخمسة: SharedKernal وDomain وApplication وInfrastructure وApi.
+- لم يتم بعد تأكيد الاختبار الوظيفي أو التكامل؛ الخطوة التالية هي قراءة الردود وإرجاع signed read URLs للمرفقات، ثم اختبار المسارات والصلاحيات وعزل الشركات.
+
 # سجل تغييرات توثيق ZAYRA
 
 هذا السجل يوثق ما تم التحقق منه أو تغييره. أضف أحدث الإدخالات في الأعلى.
