@@ -231,3 +231,23 @@
 
 ### الخطوة التالية الدقيقة
 راجع توقيع وواجهة `IStorageService` ودوال التحقق/قراءة الملفات المتاحة، ثم أضف تحققًا آمنًا من attachment keys في handler أو abstraction مناسبة. بعد ذلك أكمل مسار رد موظف الشركة، ثم endpoints والاختبارات. لا تسجل الميزة مكتملة حتى يتم اختبار ملكية الشكوى، عضوية الشركة، إغلاق الشكوى، والمرفقات.
+
+
+## 13. التحقق من ملكية ووجود مرفقات الشكاوى — 2026-12-13
+
+تم تأكيد تنفيذ المستخدم وإتمام البناء بنجاح:
+
+- أضيف إلى `IStorageService` العقد `ValidateComplaintAttachmentAsync(Guid userId, string fileKey, CancellationToken cancellationToken)`.
+- أضيف إلى `StorageService` التحقق من أن مفتاح الملف يقع تحت `Complaints/{userId:D}/`، ورفض الروابط والمسارات غير الصالحة والامتدادات غير المسموحة.
+- يستخدم التنفيذ `Supabase.Storage.Info(normalizedKey)` للتحقق من وجود الملف، ويتحقق من تطابق `FileObjectV2.Name` مع اسم الملف المتوقع.
+- أرسل المستخدم تعريف `FileObjectV2` من Supabase.Storage 8.11.0؛ يحتوي النوع على `Name` وبيانات الملف الأخرى.
+- أكد المستخدم نجاح:
+  `dotnet build .\\Zayra.Infrastructure\\Zayra.Infrastructure.csproj --no-restore`
+  مع نجاح SharedKernal وDomain وApplication وInfrastructure.
+
+### حدود التحقق الحالي والخطوة التالية
+
+- نجاح البناء لا يثبت سلوك `Info` عمليًا مع الملفات الموجودة/المفقودة أو شكل `Name` الفعلي؛ يلزم اختبار ذلك.
+- الدالة لم تُربط بعد بـ `PassengerReplyToComplaintCommandHandler`، ولا يزال handler لا يتحقق من المرفقات قبل حفظ الرد.
+- الخطوة التالية: استخدام `IStorageService.ValidateComplaintAttachmentAsync` في handler الراكب، ثم تنفيذ التحقق المناظر في handler رد الشركة. بعد ذلك endpoints واختبارات التكامل.
+- لم يتم بناء API أو تشغيل اختبارات تكامل في هذه المرحلة.
