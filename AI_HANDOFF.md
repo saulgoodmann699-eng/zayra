@@ -139,3 +139,29 @@
 7. يفصل التفويض بين مسار رد المسافر ومسار رد موظف الشركة، مع الاحتفاظ بالردود ضمن Complaint aggregate.
 
 هذه قرارات تصميم معتمدة، وليست تنفيذًا. قبل تعديل الكود، يجب إكمال فحص عقد تخزين المرفقات، وصلاحيات/endpoint conventions، وEF relationship/migration الحالية. لا تسجل build/test أو implementation حتى يتم التحقق فعليًا.
+
+
+## 11. فحص آلية رفع المرفقات والصلاحيات — 2026-12-13
+
+مراجعة إضافية من مخرجات PowerShell التي قدمها المستخدم:
+
+- `GenerateUploadUrlCommandHandler` يمرر اسم الملف إلى `IStorageService.GenerateSignedUrl`.
+- `SignedUrlResponse` يحتوي `FilePath` و`SignedUrl` و`Token`. هذا يدعم تخزين `FilePath` كمفتاح، ثم توليد signed read URL عند العرض.
+- `GetMyDriverProfileQueryHandler` يوضح نمط قراءة الملف: يستدعي `GenerateSignedReadUrlAsync(fileKey, cancellationToken)` ثم يستبدل قيمة المفتاح في response برابط القراءة عند نجاح العملية.
+- `ComplaintResponseConfiguration` يضبط جدول `complaint_responses` والمفتاح الأساسي وتحويل `SenderType` إلى string وعلاقة many-to-one مع Complaint.
+- `SubmitComplaint` يستخدم `BelongsToPassengers().RequirePassengerPermission()`.
+- `RequirePassengerPermission` يمرر `nameof(UserRole.Passenger)` إلى `HasPermmssion`.
+- `CompnayPermissions.Complaints` يحتوي `complaints.read` و`complaints.update`؛ يمكن استخدام `complaints.update` لمسار ردود الشركة بدل إضافة permission جديدة، مع تحقق عضوية الشركة داخل handler.
+- Endpoint `api/generate-upload-url` الحالي لا يطبق `RequireAuthorization` (السطر موجود معلقًا)، ما يعني أن إنشاء روابط الرفع يبدو غير محمي على مستوى endpoint. لا نفترض أن هذا يثبت ملكية الملف أو هوية رافعه. يجب فحص authentication/authorization conventions قبل اعتماد آلية قبول مفاتيح المرفقات.
+- توقيع `IStorageService.UploadAsync` الظاهر في المخرجات يختلف عن توقيع تنفيذ `StorageService.UploadAsync`; لا نعتمد عليه في الميزة ولا نصلحه خارج النطاق قبل تتبع الاستدعاءات.
+
+### حالة Git التي أكدها المستخدم في 2026-12-13
+
+مخرجات `git status --short --branch`:
+- الفرع: `feat/company-complaint-management` ويتتبع `origin/feat/company-complaint-management`.
+- التعديل المحلي الوحيد الظاهر: `M Zayra.Api/appsettings.json`.
+- يجب الحفاظ على هذا التعديل وعدم stage/restore/commit له.
+
+### الخطوة التالية
+
+فحص `EndpointExtensions.cs` وآلية `HasPermmssion`/المصادقة، ثم اتخاذ قرار آمن حول حماية `GenerateUploadUrl` والتحقق من مفاتيح المرفقات. لم يبدأ تنفيذ ميزة الردود، ولم تُجرَ migrations أو build/tests لهذه المرحلة.
