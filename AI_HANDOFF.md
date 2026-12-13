@@ -200,3 +200,34 @@
 5. بناء API وتشغيل الاختبارات، ثم تحديث هذا التوثيق.
 
 هذه النقاط تسجل التنفيذ الذي أكده المستخدم فقط؛ لم يتم تأكيد handlers أو endpoints الخاصة بإرسال الردود أو migration بعد.
+
+
+## 13. تنفيذ أول مسار لإرسال ردود الشكاوى — 2026-12-13
+
+تم تأكيد النقاط التالية من ملفات محلية ومخرجات PowerShell قدمها المستخدم:
+
+### Domain وEF
+- تم تعديل `ComplaintResponse.Create` ليستخدم `DateTimeOffset` بدلًا من `DateTime`.
+- أضيفت `Complaint.AddResponse(SenderType, string, List<string>, DateTimeOffset)`. تتحقق من أن الشكوى ليست Resolved أو Rejected، ومن وجود نص للرد، ثم تنشئ `ComplaintResponse` وتضيفها إلى المجموعة الداخلية.
+- أكد المستخدم نجاح:
+  `dotnet build .\\Zayra.Domain\\Zayra.Domain.csproj --no-restore`.
+- فحص `ComplaintConfiguration` لم يظهر mapping صريحًا لـ `Complaint.AttachmentUris`.
+- فحص migrations أظهر `PrimitiveCollection<List<string>>("AttachmentUris")` وأعمدة PostgreSQL من النوع `text[]`. لذلك لا توجد حاجة ظاهرة حاليًا إلى ValueConverter أو jsonb لقائمة `AttachmentUris` في `ComplaintResponse`؛ يجب التحقق من migration الناتجة عند الحاجة.
+- `ComplaintResponseConfiguration` الحالي يضبط الجدول والمفتاح وتحويل `SenderType` إلى string والعلاقة مع Complaint.
+
+### Passenger reply command/handler
+- أُنشئ `PassengerReplyToComplaintCommand` بالحقول `ComplaintId`, `Message`, و`List<string>? AttachmentUris` ويطبق `ICommand<Guid>`.
+- أُنشئ `PassengerReplyToComplaintCommandHandler` ويستخرج Passenger من `IUserContext.UserId`، ويتحقق من ملكية الشكوى، ويرفض الشكوى المغلقة، ثم يستدعي `Complaint.AddResponse` بنوع `SenderType.Passenger` ويحفظ عبر `IUnitOfWork`.
+- ظهر أولًا build error لأن ملف command المحلي كان يحتوي class فارغًا لا يطبق ICommand؛ تم تصحيحه إلى record مطابق لنمط المشروع.
+- أكد المستخدم نجاح:
+  `dotnet build .\\Zayra.Application\\Zayra.Application.csproj --no-restore`.
+
+### القيود والثغرات المتبقية قبل اعتماد المسار
+- لم يتم بعد التحقق من أن كل attachment key يقع تحت المسار المخصص للمستخدم الحالي `Complaints/{UserId}/`.
+- التحقق من prefix وحده لا يثبت وجود الملف في التخزين؛ يلزم تقرير ما إذا كان المطلوب فحص وجود الملف فعليًا عبر Storage API.
+- يجب مراجعة أخطاء domain exceptions مقابل نمط Result بالمشروع، وإضافة validation للطلب/المرفقات عند الحاجة.
+- لم يُنفذ بعد command/handler لرد موظف الشركة أو endpoints الخاصة بإرسال الردود.
+- لم يتم بناء API بعد هذه الإضافات، ولم يتم تشغيل اختبارات أو إنشاء migration جديدة أو اختبار التكامل.
+
+### الخطوة التالية الدقيقة
+راجع توقيع وواجهة `IStorageService` ودوال التحقق/قراءة الملفات المتاحة، ثم أضف تحققًا آمنًا من attachment keys في handler أو abstraction مناسبة. بعد ذلك أكمل مسار رد موظف الشركة، ثم endpoints والاختبارات. لا تسجل الميزة مكتملة حتى يتم اختبار ملكية الشكوى، عضوية الشركة، إغلاق الشكوى، والمرفقات.
