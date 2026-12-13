@@ -1,3 +1,13 @@
+## 2026-12-13 — تنفيذ ردود الراكب وموظف الشركة والتحقق من المرفقات
+
+- تم تحديث `PassengerReplyToComplaintCommandHandler` لإرجاع AlreadyClosed للشكاوى المغلقة، والتحقق من جميع attachment keys عبر `IStorageService.ValidateComplaintAttachmentAsync` باستخدام UserId الحالي قبل حفظ الرد.
+- أكد المستخدم نجاح بناء Application بعد تعديل معالج الراكب.
+- أضيف `CompanyReplyToComplaintCommand` و`CompanyReplyToComplaintCommandHandler`.
+- يتحقق معالج الشركة من عضوية المستخدم عبر UserId الحالي، وتطابق CompanyId مع TenantContext، وأن العضوية Active وغير محذوفة، وأن الشكوى تخص الشركة وليست مغلقة.
+- يتحقق معالج الشركة من كل مرفق باستخدام UserId الحالي قبل إضافة الرد كـ SenderType.CompanyUser.
+- أكد المستخدم نجاح `dotnet build .\\Zayra.Application\\Zayra.Application.csproj --no-restore` بعد إضافة معالج الشركة.
+- المتبقي: endpoints منفصلة للراكب والشركة، قراءة الردود مع signed read URLs، بناء API، اختبارات التكامل واختبار Supabase Info عمليًا، ومراجعة قيود المرفقات.
+
 ## 2026-12-13 — ربط التحقق من المرفقات بمعالج رد الراكب
 
 - تم إصلاح شرط حالة الشكوى المغلقة في `PassengerReplyToComplaintCommandHandler` ليعيد `ComplaintErrors.AlreadyClosed` عند Resolved أو Rejected.
