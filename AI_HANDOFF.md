@@ -48,13 +48,53 @@
 - تم ذكر نجاح `dotnet build .\Zayra.Api\Zayra.Api.csproj --no-restore`.
 - لم يكن ذلك إثباتًا لاختبار تكاملي كامل؛ ما زال التحقق عبر Swagger/Postman وقاعدة PostgreSQL وعزل الشركات والصلاحيات مطلوبًا.
 
-## 6. نقاط تقنية معلقة معروفة
+## 6. آخر تقدم في تحليل ردود الشكاوى — 2026-12-13
+
+تمت مراجعة المقتطفات الحالية التالية من مستودع الكود المحلي عبر PowerShell (هذه مراجعة ملفات ومخرجات قدمها المستخدم، وليست فحصًا مباشرًا للمستودع من GitHub):
+
+- `IUserContext` يوفّر `UserId` و`UserRole`.
+- `ITenantContext` يوفّر `CompanyId`.
+- `SubmitComplaintCommandHandler` يستخرج الراكب عبر `IPassengerRepository.GetByUserIdAsync(_userContext.UserId, cancellationToken)`، ثم يتحقق من ملكية الحجز قبل إنشاء الشكوى.
+- `AssignComplaintCommandHandler` يتحقق من عضوية الموظف باستخدام `ICompanyMembershipRepository.GetByIdAsync`، ويتأكد من الشركة الحالية، وأن العضوية Active وغير محذوفة.
+- `StartComplaintReviewCommandHandler` و`ResolveComplaintCommandHandler` يجلبان الشكوى من `IComplaintRepository` ويتحققان من تطابق `Complaint.CompanyId` مع `ITenantContext.CompanyId` قبل تعديلها.
+- `IComplaintRepository` يوفّر حاليًا `GetByIdAsync` و`Add` فقط.
+- `Complaint` يحتوي مجموعة داخلية للردود `_responses` ويعرضها عبر `Responses` للقراءة؛ لم تُراجع بعد طريقة إضافة الرد إلى الـ aggregate بشكل نهائي.
+- `ComplaintResponse` يحتوي `ComplaintId`, `SenderType`, `Message`, `AttachmentUris`, `CreatedOnUtc`. المصنع الحالي يستخدم `DateTime nowUtc` بينما بقية تدفق الشكاوى يستخدم `DateTimeOffset`؛ يلزم التحقق والمعالجة قبل التنفيذ.
+- تهيئة EF الحالية لـ `ComplaintResponse` تضبط الجدول والمفتاح وتحويل `SenderType` إلى string وعلاقة الشكوى، ولم تُراجع بقية متطلبات الأعمدة/المرفقات بعد.
+- Endpoint إرسال الشكوى للمسافر يستخدم `BelongsToPassengers().RequirePassengerPermission()`. Endpoint حل الشكوى للشركة يستخدم `BelongsToCompanies().HasPermmssion(CompnayPermissions.Complaints.ComplaintsUpdate)`.
+- خدمة التخزين تدعم رفع الملفات وإنشاء روابط قراءة موقعة؛ لم يُحسم بعد عقد المرفقات في المحادثة.
+
+### ما لم يُحسم بعد
+
+- التحقق الدقيق من هوية وصلاحية الطرفين عند إرسال الرد: الراكب صاحب الشكوى وموظف الشركة التابعة لها الشكوى.
+- هل الردود مسموحة من الطرفين في جميع الحالات أم وفق قواعد حالة/إسناد محددة.
+- هل تُخزّن المرفقات كمفاتيح تخزين (file keys) أم URLs، وكيف تُعرض بروابط قراءة موقعة.
+- مراجعة واجهات المستودعات والـ endpoint conventions والـ validators وEF migration قبل التنفيذ.
+
+### الملفات/المواضع التي تمت مراجعة مقتطفاتها
+
+- `Zayra.Domain/Complaints/Complaint.cs`
+- `Zayra.Domain/Complaints/ComplaintErrors.cs`
+- `Zayra.Domain/Complaints/IComplaintRepository.cs`
+- `Zayra.Domain/ComplaintResponses/ComplaintResponse.cs`
+- `Zayra.Infrastructure/Data/Configurations/ComplaintResponseConfiguration.cs`
+- `Zayra.Application/Complaints/SubmitComplaint/SubmitComplaintCommandHandler.cs`
+- `Zayra.Application/Complaints/AssignComplaint/AssignComplaintCommandHandler.cs`
+- `Zayra.Application/TransportCompanies/Complaints/StartComplaintReview/StartComplaintReviewCommandHandler.cs`
+- `Zayra.Api/Endpoints/Passengers/SubmitComplaint.cs`
+- `Zayra.Api/Endpoints/TransportCompanies/Complaints/ResolveComplaint.cs`
+- `Zayra.Application/Abstractions/Authentication/IUserContext.cs`
+- `Zayra.Application/Abstractions/Authentication/Tenancy/ITenantContext.cs`
+- `Zayra.Application/Abstractions/StorageService/IStorageService.cs`
+- `Zayra.Infrastructure/StorageService/StorageService.cs`
+
+## 7. نقاط تقنية معلقة معروفة
 
 - كان العمل التالي متعلقًا بمحادثة الشكوى والردود والمرفقات.
 - كيان `ComplaintResponse` كان يحتوي على خلل في استدعاء constructor داخل factory method؛ يجب إعادة فحص الكود الحالي قبل التعديل.
 - يلزم حسم كيفية حفظ مفاتيح مرفقات الشكاوى واستخدام روابط القراءة الموقعة من خدمة التخزين، بعد مراجعة التنفيذ الحالي.
 - لا تنفذ هذه النقاط اعتمادًا على هذه الملاحظات وحدها؛ افحص ملفات مستودع الكود أولًا.
 
-## 7. قاعدة أساسية
+## 8. قاعدة أساسية
 
 هذا الملف نقطة انطلاق للاستمرارية، وليس بديلًا عن قراءة الكود الفعلي والتحقق من Git. عند التعارض، تكون الأولوية للحالة الحالية في مستودع الكود، ثم توثيق هذا المستودع.
