@@ -53,3 +53,23 @@
 
 - آخر تحديث: 2026-12-13.
 - التنفيذ: لم يبدأ؛ ما زلنا في مرحلة تثبيت التصميم وفحص الواجهات والسياسات.
+
+
+## استكمال نتائج فحص الهوية والـ Domain — 2026-12-13
+
+- Passenger مرتبط بـ UserId اختياري، ويُستخرج الراكب الحالي عبر IPassengerRepository.GetByUserIdAsync(UserId) كما في handler إنشاء الشكوى.
+- CompanyMembership يعرّف العضوية بواسطة UserId كمفتاح أساسي في EF، ويحتوي CompanyId وStatus وIsDeleted.
+- ICompanyMembershipRepository.GetByIdAsync(UserId) هو نمط جلب عضوية المستخدم الحالي المستخدم في هذا التصميم، مع فحص الشركة والحالة والحذف.
+- UserRole يحتوي Passenger وCompanyMember.
+- Complaint يحتوي مجموعة الردود، لكن لا توجد method إضافة رد ضمن المقتطف الذي تمت مراجعته.
+- ComplaintResponse.Create لديه عدم تطابق DateTime مقابل DateTimeOffset ويجب توحيده قبل البناء.
+- CompanyMembershipConfiguration يربط Complaint.AssignedCompanyUserId بـ CompanyMembership؛ لا تستنتج من ذلك وحده أن الرد محصور بالموظف المعيّن.
+
+### قرارات يجب حسمها قبل التنفيذ
+
+1. هل يستطيع أي موظف نشط في الشركة الرد، أم الموظف المعيّن فقط؟
+2. هل يسمح بالرد بعد Resolved أو Rejected؟ المقترح منع الرد بعد إغلاق الشكوى.
+3. هل تقبل المرفقات storage keys فقط أم URLs؟ المقترح تخزين keys وإنشاء signed read URLs عند العرض.
+4. ما هي سياسة endpoint والصلاحيات لكل طرف؟ لا تفترض أن ComplaintsUpdate هو الإذن النهائي للرد دون مراجعة permissions.
+
+لم يبدأ تنفيذ الميزة بعد. لا يوجد build أو test جديد في هذه المرحلة.
