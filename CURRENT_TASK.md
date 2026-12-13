@@ -96,3 +96,27 @@
 
 ### الخطوة التالية الدقيقة
 افحص إعدادات EF في المشروع التي تستخدم `List<string>` أو JSON conversion، وأرسل النتائج لتحديد mapping الصحيح لـ AttachmentUris قبل بناء handlers.
+
+
+## آخر تقدم مؤكد — 2026-12-13
+
+### ما تم تنفيذه وبناؤه
+- Domain: `ComplaintResponse.Create` يستخدم `DateTimeOffset`، و`Complaint.AddResponse` يضيف الرد إلى aggregate ويرفض الرد على الشكوى المغلقة.
+- Passenger: أُنشئ `PassengerReplyToComplaintCommand` بحقول ComplaintId وMessage وAttachmentUris، ويطبق `ICommand<Guid>`.
+- Passenger: أُنشئ `PassengerReplyToComplaintCommandHandler`؛ يستخرج الراكب من IUserContext.UserId، ويتحقق من ملكية الشكوى، ويضيف الرد كـ SenderType.Passenger، ويحفظ عبر UnitOfWork.
+- EF: فحص المخرجات أظهر أن القوائم الحالية AttachmentUris تُخزّن في PostgreSQL كـ text[] / PrimitiveCollection، ولا يوجد mapping صريح في ComplaintConfiguration أو ComplaintResponseConfiguration.
+
+### نتائج البناء المؤكدة
+- نجح `dotnet build .\\Zayra.Domain\\Zayra.Domain.csproj --no-restore`.
+- نجح `dotnet build .\\Zayra.Application\\Zayra.Application.csproj --no-restore` بعد إصلاح Command كان ملفه المحلي class فارغًا.
+
+### ما لم يكتمل
+- التحقق من attachment keys وربطها بمسار UserId الحالي غير منفذ بعد.
+- لم يُنفذ رد موظف الشركة.
+- لم تُنفذ endpoints لإرسال الردود.
+- لم يتم بناء API بعد هذه التغييرات، ولم تُشغّل اختبارات، ولم تُنشأ migration جديدة.
+
+### الخطوة التالية
+افحص `IStorageService` وآليات فحص/قراءة الملفات المتاحة، ثم صمم تحقق attachment keys بأمان قبل قبولها. بعدها نفّذ CompanyReplyToComplaint، ثم endpoints واختبارات المسارين.
+
+ملاحظة: حافظ على التعديل المحلي السابق في `Zayra.Api/appsettings.json` ولا تلمسه. تحقق من Git status والفرع قبل أي عمل محلي لاحق.
