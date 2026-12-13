@@ -1,3 +1,21 @@
+# الحالة الحالية المؤكدة — 2026-12-13
+
+> هذه اللقطة أحدث من الملاحظات التاريخية أدناه، وهي المرجع الحالي عند التعارض معها.
+
+- مستودع الكود: `Zayra-Platform/zayra-backend`.
+- الفرع: `feat/company-complaint-management`.
+- آخر commit: `39bebd2` — `feat(complaints): add complaint responses and attachments`.
+- تم دفع commit بنجاح إلى `origin/feat/company-complaint-management`؛ وأكد `git status -sb` أن الفرع متزامن مع origin.
+- الـ commit يضم 16 ملفًا، مع 621 إضافة و10 عمليات حذف، ويغطي Domain لردود الشكاوى، handlers للراكب والشركة، endpoints، رفع/التحقق من المرفقات، وقراءة ردود شكاوى الشركة مع signed read URLs.
+- أكد المستخدم نجاح `dotnet build .\\Zayra.Api\\Zayra.Api.csproj --no-restore` لجميع المشاريع، كما أن `git diff --check` انتهى دون مخرجات.
+- بقي تعديل محلي واحد غير ملتزم به في `Zayra.Api/appsettings.json`. لم يُضف إلى staging أو commit أو push؛ لا تلمسه أو تستعده.
+- لا يوجد تأكيد حتى الآن لاختبارات API/تكامل فعلية، أو اختبار Supabase `Info` عمليًا، أو migration جديدة لهذه الميزة.
+
+### الخطوة التالية
+ابدأ باختبارات فعلية عبر Swagger/Postman: إنشاء رابط رفع مرفق، رفع الملف، الرد من الراكب وصاحب الشكوى، الرد من موظف نشط تابع للشركة، رفض المرفقات غير المملوكة، منع الرد بعد Resolved/Rejected، ثم قراءة الردود والتحقق من signed read URLs وعزل الشركات. راجع كذلك حدود حجم/عدد المرفقات ونوع المحتوى. لا تضع نتائج الاختبارات في التوثيق إلا بعد ظهورها فعليًا.
+
+---
+
 
 
 ## 14. تنفيذ معالجي ردود الراكب والشركة — 2026-12-13
