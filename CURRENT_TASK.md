@@ -1,3 +1,40 @@
+# المهمة الحالية — معالجة تعارض إصدار الحزمة والتحقق من EF — 2026-12-14
+
+## الحالة الحية المؤكدة
+- مستودع الكود: `Zayra-Platform/zayra-backend`.
+- الفرع: `feat/company-complaint-management`.
+- آخر commit محلي وعلى origin بعد السحب: `c0a2268`.
+- تم السحب بنجاح باستخدام Fast-forward، دون تعارضات.
+- تم الحفاظ على تعديل `Zayra.Api/appsettings.json` المحلي؛ JSON صالح، ولا يجب stage/commit/push لهذا الملف أو كشف أي قيمة سرية.
+- نجح `dotnet build .\\Zayra.slnx --no-restore` لجميع المشاريع الخمسة.
+
+## المشكلة الحالية
+أمر `dotnet ef migrations list` يفشل أثناء build بسبب NU1506:
+- `Directory.Packages.props` يحتوي تسجيلين لـ `Microsoft.Bcl.Cryptography`: `11.0.1` و`10.0.16`.
+- `11.0.1` جاء من commit `efa56e0` على main لحل مشكلات migrations.
+- `10.0.16` جاء من commit `fcba83c` لمعالجة NU1010 سابقًا.
+- لم يُنفذ بعد حذف أي من التسجيلين؛ الإصلاح ما زال معلقًا.
+- لم يتم تنفيذ database update.
+
+## الخطوة التالية
+1. حدد إصدار الحزمة الصحيح من سياق الحزم المستهلكة وسجل Git، ثم أزل التسجيل المكرر فقط من `Directory.Packages.props`.
+2. افحص `git diff --check` وdiff الملف.
+3. أعد تشغيل `dotnet ef migrations list --project .\\Zayra.Infrastructure\\Zayra.Infrastructure.csproj --startup-project .\\Zayra.Api\\Zayra.Api.csproj --verbose`.
+4. إذا نجح، راجع migrations المعروضة قبل أي تحديث لقاعدة البيانات.
+5. أعد بناء الحل كاملًا.
+
+## ما لم يتم تأكيده
+- لا يوجد تأكيد بعد لإصلاح NU1506.
+- لم يتم التحقق من migrations list بنجاح بعد السحب.
+- لم يتم تنفيذ database update أو اختبار قاعدة البيانات بعد التحديثات.
+
+## احتياطات ثابتة
+- لا تلمس أو ترفع `Zayra.Api/appsettings.json`؛ يحتوي تعديلًا محليًا.
+- لا تنفذ reset أو clean أو rebase.
+- لا تسجل اختبارات أو migrations مطبقة قبل ظهور النتائج الفعلية.
+
+---
+
 # المهمة الحالية — اختبار ميزة ردود الشكاوى والمرفقات — 2026-12-13
 
 ## آخر حالة مؤكدة
