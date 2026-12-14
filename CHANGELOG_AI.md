@@ -1,3 +1,17 @@
+## 2026-12-14 — مزامنة فرع المشروع والتحقق من البناء
+
+- نفذ المستخدم `git fetch origin` ثم كشف أن الفرع المحلي متأخر بثمانية commits.
+- تمت مراجعة التغييرات المحلية ومقارنتها بالتغييرات القادمة. كان `Repository.cs` يختلف فقط في كون `BaseRepository<TEntity>` عاديًا بدل abstract؛ أظهرت الاستخدامات أنه base class موروث، ثم استُعيدت نسخة Git قبل السحب.
+- حُفظت نسخة احتياطية من `Zayra.Api/appsettings.json` خارج مجلد المشروع، ثم نُفذ `git pull --ff-only origin feat/company-complaint-management` بنجاح: Fast-forward من `09fcd99` إلى `c0a2268` دون تعارضات.
+- تضمن السحب 60 ملفًا ودمج تحديثات Booking وComplaint Responses وStorageService وEF migrations.
+- استُعيدت قيمة اتصال قاعدة البيانات المحلية فقط من النسخة الاحتياطية؛ تم التحقق أن JSON صالح. بقي `appsettings.json` تعديلًا محليًا غير ملتزم به، ولم يُرفع.
+- أكد المستخدم نجاح `dotnet build .\\Zayra.slnx --no-restore` لجميع المشاريع الخمسة.
+- فشل `dotnet ef migrations list --verbose` بسبب NU1506: وجود تسجيلين لـ `Microsoft.Bcl.Cryptography` بالإصدارين `11.0.1` و`10.0.16` في `Directory.Packages.props`.
+- يبين سجل Git أن `11.0.1` أضيف في `efa56e0` على main، و`10.0.16` أضيف في `fcba83c` لمعالجة NU1010. لم يُطبق حذف التكرار بعد، ولم يُنفذ database update.
+- التالي: حسم إصدار الحزمة، إزالة التسجيل المكرر فقط، إعادة migrations list، ثم مراجعة القائمة قبل أي database update.
+
+---
+
 ## 2026-12-13 — تسليم ميزة ردود الشكاوى والمرفقات إلى فرع GitHub
 
 - اكتمل تنفيذ ميزة ردود الراكب وموظف الشركة ورفع/التحقق من مرفقات الشكاوى وقراءة الردود مع signed read URLs.
