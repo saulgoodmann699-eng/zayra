@@ -1,3 +1,27 @@
+# آخر حالة مؤكدة — 2026-12-14
+
+> أُضيف هذا التحديث بعد سحب آخر تغييرات فرع الكود والتحقق من البناء. عند التعارض، هذه الحالة أحدث من الملاحظات التاريخية أدناه.
+
+- مستودع الكود: `Zayra-Platform/zayra-backend`.
+- الفرع: `feat/company-complaint-management`.
+- تم تنفيذ `git pull --ff-only origin feat/company-complaint-management` بنجاح؛ تقدم الفرع محليًا من `09fcd99` إلى `c0a2268` (Fast-forward)، دون تعارضات.
+- أصبح الفرع متزامنًا مع `origin/feat/company-complaint-management` بعد السحب.
+- التحديث شمل 60 ملفًا، بما في ذلك تغييرات Booking وComplaint Responses وStorageService وEF migrations؛ راجع commit `c0a2268` للتفاصيل.
+- تم الحفاظ على تعديل `Zayra.Api/appsettings.json` المحلي واستعادة قيمة اتصال قاعدة البيانات المحلية من النسخة الاحتياطية؛ الملف JSON صالح، والتغيير ما زال محليًا وغير ملتزم به. لا تعرض أو تسجل أي قيمة سرية، ولا تضف هذا الملف إلى commit أو push.
+- تم اعتماد نسخة GitHub من `Zayra.Infrastructure/Repositories/Repository.cs`، وأصبح `BaseRepository<TEntity>` abstract كما في التحديث.
+- أكد المستخدم نجاح `dotnet build .\\Zayra.slnx --no-restore` لجميع المشاريع الخمسة: SharedKernal وDomain وApplication وInfrastructure وApi.
+- فشل `dotnet ef migrations list --project ... --startup-project ... --verbose` بسبب NU1506: تسجيل مكرر لـ `Microsoft.Bcl.Cryptography` بإصدارَي `11.0.1` و`10.0.16` في `Directory.Packages.props`.
+- سجل Git يوضح أن `11.0.1` أضيف في `efa56e0` على main، وأن `10.0.16` أضيف لاحقًا في `fcba83c` لمعالجة NU1010. لم يُحذف أي تسجيل بعد؛ لا تسجل أن المشكلة أُصلحت حتى يطبق تعديل واحد ويُعاد اختبار EF.
+- لم يتم تنفيذ `dotnet ef database update`، ولم يتم التحقق من تطبيق migrations على قاعدة البيانات.
+
+### الخطوة التالية الدقيقة
+1. عالج تسجيل PackageVersion المكرر في `Directory.Packages.props` بعد تحديد الإصدار المتوافق مع الحزم المستهلكة؛ احتفظ بتعديل واحد فقط.
+2. شغّل `dotnet ef migrations list` مجددًا، ثم راجع القائمة قبل التفكير في أي database update.
+3. أعد `dotnet build .\\Zayra.slnx --no-restore` بعد التعديل.
+4. حافظ على `Zayra.Api/appsettings.json` كتغيير محلي فقط.
+
+---
+
 # الحالة الحالية المؤكدة — 2026-12-13
 
 > هذه اللقطة أحدث من الملاحظات التاريخية أدناه، وهي المرجع الحالي عند التعارض معها.
